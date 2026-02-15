@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Flood - Play Free Online (No Download)</title>
+    <meta name="description" content="Play Color Flood free in your browser. Strategy puzzle - fill the board with one color in minimum moves! No download required. High scores saved locally.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --accent-cyan: #22d3ee;
+            --accent-pink: #f472b6;
+            --accent-green: #4ade80;
+            --accent-yellow: #facc15;
+            --accent-purple: #a78bfa;
+            --accent-orange: #fb923c;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+            padding: 10px;
+        }
+
+        .sponsor-banner {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .sponsor-slot {
+            width: 728px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 3s infinite;
+        }
+
+        .sponsor-slot-mobile { display: none; width: 320px; height: 50px; }
+
+        @keyframes pulse {
+            0%, 100% { border-color: var(--accent-cyan); }
+            50% { border-color: var(--accent-pink); }
+        }
+
+        .sponsor-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            color: var(--accent-cyan);
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent-cyan); }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink), var(--accent-green), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            padding: 10px 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+        }
+
+        .stat-moves { color: var(--accent-cyan); }
+        .stat-max { color: var(--accent-pink); }
+        .stat-best { color: var(--accent-green); }
+
+        /* Difficulty Selector */
+        .difficulty-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .diff-btn {
+            padding: 10px 25px;
+            border: 2px solid var(--accent-cyan);
+            background: transparent;
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .diff-btn:hover, .diff-btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        /* Game Container */
+        .game-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .game-board {
+            display: grid;
+            gap: 3px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            border: 2px solid rgba(34, 211, 238, 0.3);
+        }
+
+        .cell {
+            width: 35px;
+            height: 35px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .cell.flooded {
+            animation: floodPulse 0.3s ease;
+        }
+
+        @keyframes floodPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Color buttons */
+        .color-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            width: 50px;
+            height: 50px;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.active {
+            border-color: white;
+            box-shadow: 0 0 20px currentColor;
+            transform: scale(1.15);
+        }
+
+        .color-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Side Panel */
+        .side-panel {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sponsor-sidebar {
+            width: 300px;
+            height: 250px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px dashed var(--accent-pink);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-info {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .game-info h3 {
+            font-family: 'Orbitron', monospace;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+        }
+
+        .game-info p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            background: var(--bg-card);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .btn-new {
+            background: linear-gradient(135deg, var(--accent-cyan), #0891b2);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-new:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+        }
+
+        /* Victory Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-win { border: 2px solid var(--accent-green); }
+        .modal-win h2 { color: var(--accent-green); }
+        .modal-lose { border: 2px solid var(--accent-pink); }
+        .modal-lose h2 { color: var(--accent-pink); }
+
+        .modal h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-stats {
+            margin-bottom: 25px;
+        }
+
+        .modal-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .sponsor-gameover {
+            width: 300px;
+            height: 250px;
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            gap: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-cyan), #0891b2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.5);
+        }
+
+        footer {
+            background: var(--bg-secondary);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .footer-sponsor {
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .sponsor-slot-desktop { display: none; }
+            .sponsor-slot-mobile { display: flex; }
+            .sponsor-sidebar { display: none; }
+            .side-panel { width: 100%; }
+            .cell { width: 28px; height: 28px; }
+            .color-btn { width: 40px; height: 40px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="sponsor-banner">
+            <div class="sponsor-slot sponsor-slot-desktop">
+                <span class="sponsor-text">SPONSOR THIS ARCADE</span>
+                <span style="color: var(--text-secondary); font-size: 12px;">sponsor.me.website@gmail.com</span>
+            </div>
+            <div class="sponsor-slot sponsor-slot-mobile">
+                <span class="sponsor-text">SPONSOR ME</span>
+            </div>
+        </div>
+        <nav class="nav-bar">
+            <a href="index.html" class="logo">RETRO LOGIC</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="snake-classic.html">Snake</a>
+                <a href="sudoku-master.html">Sudoku</a>
+                <a href="2048-clone.html">2048</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="game-header">
+            <h1 class="game-title">🎨 COLOR FLOOD</h1>
+            <div class="game-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Moves</div>
+                    <div class="stat-value stat-moves" id="moves">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Max Moves</div>
+                    <div class="stat-value stat-max" id="maxMoves">25</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Best</div>
+                    <div class="stat-value stat-best" id="bestMoves">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="difficulty-bar">
+            <button class="diff-btn active" data-diff="small">SMALL (12x12)</button>
+            <button class="diff-btn" data-diff="medium">MEDIUM (16x16)</button>
+            <button class="diff-btn" data-diff="large">LARGE (20x20)</button>
+        </div>
+
+        <div class="game-container">
+            <div>
+                <div class="game-board" id="board"></div>
+                <div class="color-controls" id="colorControls"></div>
+            </div>
+            
+            <div class="side-panel">
+                <div class="sponsor-sidebar">
+                    <span class="sponsor-text">AD SPACE</span>
+                    <span style="color: var(--text-secondary); font-size: 12px;">300x250</span>
+                    <span style="color: var(--accent-pink); font-size: 11px;">sponsor.me.website@gmail.com</span>
+                </div>
+
+                <div class="game-info">
+                    <h3>HOW TO PLAY</h3>
+                    <p>Click colors to flood the board starting from top-left. Your goal is to make the entire board one color in as few moves as possible!</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+
+                <button class="btn-new" onclick="newGame()">NEW GAME</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Result Modal -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal" id="modalContent">
+            <h2 id="resultTitle">VICTORY!</h2>
+            <div class="modal-stats">
+                <div class="modal-stat">
+                    <span>Moves Used</span>
+                    <span id="finalMoves">0</span>
+                </div>
+                <div class="modal-stat">
+                    <span>Max Allowed</span>
+                    <span id="finalMax">0</span>
+                </div>
+            </div>
+            <div class="sponsor-gameover">
+                <span class="sponsor-text">SPONSOR THIS ARCADE</span>
+                <span style="color: var(--text-secondary); font-size: 12px;">Reach 10M Gamers</span>
+                <span style="color: var(--accent-cyan); font-size: 11px;">sponsor.me.website@gmail.com</span>
+            </div>
+            <button class="btn" onclick="newGame()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-sponsor">SPONSOR THIS ARCADE: sponsor.me.website@gmail.com</div>
+    </footer>
+
+    <script>
+        const colors = [
+            { name: 'cyan', hex: '#22d3ee' },
+            { name: 'pink', hex: '#f472b6' },
+            { name: 'green', hex: '#4ade80' },
+            { name: 'yellow', hex: '#facc15' },
+            { name: 'purple', hex: '#a78bfa' },
+            { name: 'orange', hex: '#fb923c' }
+        ];
+
+        const difficulties = {
+            small: { size: 12, maxMoves: 22 },
+            medium: { size: 16, maxMoves: 30 },
+            large: { size: 20, maxMoves: 38 }
+        };
+
+        let board = [];
+        let gridSize = 12;
+        let maxMoves = 22;
+        let moves = 0;
+        let currentColor = 0;
+        let flooded = new Set();
+        let difficulty = 'small';
+        let bestScore = localStorage.getItem('bestscore_flood') || '-';
+
+        document.getElementById('bestMoves').textContent = bestScore;
+
+        function init() {
+            renderColorControls();
+            newGame();
+        }
+
+        function newGame() {
+            const settings = difficulties[difficulty];
+            gridSize = settings.size;
+            maxMoves = settings.maxMoves;
+            moves = 0;
+            flooded = new Set();
+            
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('maxMoves').textContent = maxMoves;
+            document.getElementById('resultModal').classList.remove('active');
+            
+            generateBoard();
+            renderBoard();
+            updateProgress();
+            
+            // Disable current color button
+            updateColorButtons();
+        }
+
+        function generateBoard() {
+            board = [];
+            for (let i = 0; i < gridSize; i++) {
+                const row = [];
+                for (let j = 0; j < gridSize; j++) {
+                    row.push(Math.floor(Math.random() * colors.length));
+                }
+                board.push(row);
+            }
+            
+            // Initialize flooded area from top-left
+            currentColor = board[0][0];
+            flood(0, 0, currentColor);
+        }
+
+        function flood(row, col, targetColor) {
+            const key = `${row},${col}`;
+            if (row < 0 || row >= gridSize || col < 0 || col >= gridSize) return;
+            if (flooded.has(key)) return;
+            if (board[row][col] !== targetColor) return;
+            
+            flooded.add(key);
+            
+            flood(row - 1, col, targetColor);
+            flood(row + 1, col, targetColor);
+            flood(row, col - 1, targetColor);
+            flood(row, col + 1, targetColor);
+        }
+
+        function makeMove(colorIndex) {
+            if (colorIndex === currentColor || moves >= maxMoves) return;
+            
+            moves++;
+            document.getElementById('moves').textContent = moves;
+            currentColor = colorIndex;
+            
+            // Reflood with new color
+            const oldFlooded = new Set(flooded);
+            flooded = new Set();
+            
+            for (const key of oldFlooded) {
+                const [row, col] = key.split(',').map(Number);
+                board[row][col] = currentColor;
+            }
+            
+            // Start flood from top-left
+            flood(0, 0, currentColor);
+            
+            renderBoard();
+            updateProgress();
+            updateColorButtons();
+            
+            // Check win/lose
+            if (flooded.size === gridSize * gridSize) {
+                victory();
+            } else if (moves >= maxMoves) {
+                gameOver();
+            }
+        }
+
+        function renderBoard() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            boardEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.style.backgroundColor = colors[board[i][j]].hex;
+                    
+                    if (flooded.has(`${i},${j}`)) {
+                        cell.classList.add('flooded');
+                        cell.style.boxShadow = `0 0 5px ${colors[board[i][j]].hex}`;
+                    }
+                    
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        function renderColorControls() {
+            const controls = document.getElementById('colorControls');
+            controls.innerHTML = '';
+            
+            colors.forEach((color, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'color-btn';
+                btn.style.backgroundColor = color.hex;
+                btn.dataset.color = index;
+                btn.onclick = () => makeMove(index);
+                controls.appendChild(btn);
+            });
+        }
+
+        function updateColorButtons() {
+            document.querySelectorAll('.color-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === currentColor);
+                btn.disabled = index === currentColor;
+            });
+        }
+
+        function updateProgress() {
+            const percent = Math.round((flooded.size / (gridSize * gridSize)) * 100);
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = percent + '%';
+        }
+
+        function victory() {
+            const modal = document.getElementById('resultModal');
+            const modalContent = document.getElementById('modalContent');
+            const title = document.getElementById('resultTitle');
+            
+            modal.classList.add('active');
+            modalContent.className = 'modal modal-win';
+            title.textContent = '🎉 VICTORY!';
+            
+            document.getElementById('finalMoves').textContent = moves;
+            document.getElementById('finalMax').textContent = maxMoves;
+            
+            // Update best score
+            if (bestScore === '-' || moves < parseInt(bestScore)) {
+                bestScore = moves;
+                localStorage.setItem('bestscore_flood', bestScore);
+                document.getElementById('bestMoves').textContent = bestScore;
+            }
+            
+            // Save high score
+            const highScore = parseInt(localStorage.getItem('highscore_flood')) || 0;
+            const score = Math.max(0, maxMoves - moves) * 100 + flooded.size;
+            if (score > highScore) {
+                localStorage.setItem('highscore_flood', score);
+            }
+            
+            // Save game data
+            const gameData = JSON.parse(localStorage.getItem('gamedata_flood') || '{}');
+            gameData.gamesPlayed = (parseInt(gameData.gamesPlayed) || 0) + 1;
+            localStorage.setItem('gamedata_flood', JSON.stringify(gameData));
+        }
+
+        function gameOver() {
+            const modal = document.getElementById('resultModal');
+            const modalContent = document.getElementById('modalContent');
+            const title = document.getElementById('resultTitle');
+            
+            modal.classList.add('active');
+            modalContent.className = 'modal modal-lose';
+            title.textContent = '❌ OUT OF MOVES!';
+            
+            document.getElementById('finalMoves').textContent = moves;
+            document.getElementById('finalMax').textContent = maxMoves;
+        }
+
+        // Difficulty buttons
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                difficulty = btn.dataset.diff;
+                newGame();
+            });
+        });
+
+        init();
+    </script>
+</body>
+</html>

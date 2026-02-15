@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jiban70.github.io/retro-logic-games/sitemap.xml
+
+# Crawl-delay for all bots
+Crawl-delay: 1
+
+# Disallow specific paths (if any in future)
+# Disallow: /admin/
+# Disallow: /private/

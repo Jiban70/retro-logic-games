@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Stack - Play Free Online (No Download)</title>
+    <meta name="description" content="Play Tower Stack free in your browser. Physics-based timing game - stack blocks perfectly! No download required. High scores saved locally.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --accent-cyan: #22d3ee;
+            --accent-pink: #f472b6;
+            --accent-green: #4ade80;
+            --accent-orange: #fb923c;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+            padding: 10px;
+        }
+
+        .sponsor-banner {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .sponsor-slot {
+            width: 728px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 3s infinite;
+        }
+
+        .sponsor-slot-mobile { display: none; width: 320px; height: 50px; }
+
+        @keyframes pulse {
+            0%, 100% { border-color: var(--accent-cyan); }
+            50% { border-color: var(--accent-pink); }
+        }
+
+        .sponsor-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            color: var(--accent-cyan);
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent-cyan); }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            color: var(--accent-orange);
+            margin-bottom: 5px;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            padding: 10px 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--accent-orange);
+        }
+
+        /* Game Container */
+        .game-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .canvas-container {
+            position: relative;
+        }
+
+        #gameCanvas {
+            border: 3px solid var(--accent-orange);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(251, 146, 60, 0.3);
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        /* Side Panel */
+        .side-panel {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sponsor-sidebar {
+            width: 300px;
+            height: 250px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px dashed var(--accent-pink);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls-panel {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(251, 146, 60, 0.2);
+        }
+
+        .controls-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            color: var(--accent-orange);
+            margin-bottom: 15px;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .key {
+            background: var(--bg-primary);
+            padding: 5px 12px;
+            border-radius: 5px;
+            border: 1px solid var(--accent-orange);
+            font-family: monospace;
+            color: var(--accent-orange);
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(251, 146, 60, 0.5);
+        }
+
+        /* Mobile Controls */
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .tap-btn {
+            width: 200px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .tap-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--accent-pink);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        .modal h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            color: var(--accent-pink);
+            margin-bottom: 20px;
+        }
+
+        .modal-score {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .modal-score-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            color: var(--accent-orange);
+            margin-bottom: 20px;
+        }
+
+        .sponsor-gameover {
+            width: 300px;
+            height: 250px;
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            gap: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(251, 146, 60, 0.5);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--accent-orange);
+        }
+
+        .start-screen h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            color: var(--accent-orange);
+            margin-bottom: 15px;
+        }
+
+        .start-screen p {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+        }
+
+        footer {
+            background: var(--bg-secondary);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .footer-sponsor {
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .sponsor-slot-desktop { display: none; }
+            .sponsor-slot-mobile { display: flex; }
+            .sponsor-sidebar { display: none; }
+            .side-panel { width: 100%; }
+            #gameCanvas { max-width: 100%; height: auto; }
+            .mobile-controls { display: block; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="sponsor-banner">
+            <div class="sponsor-slot sponsor-slot-desktop">
+                <span class="sponsor-text">SPONSOR THIS ARCADE</span>
+                <span style="color: var(--text-secondary); font-size: 12px;">sponsor.me.website@gmail.com</span>
+            </div>
+            <div class="sponsor-slot sponsor-slot-mobile">
+                <span class="sponsor-text">SPONSOR ME</span>
+            </div>
+        </div>
+        <nav class="nav-bar">
+            <a href="index.html" class="logo">RETRO LOGIC</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="snake-classic.html">Snake</a>
+                <a href="sudoku-master.html">Sudoku</a>
+                <a href="2048-clone.html">2048</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="game-header">
+            <h1 class="game-title">🏗️ TOWER STACK</h1>
+            <div class="game-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Best</div>
+                    <div class="stat-value" id="highScore">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Height</div>
+                    <div class="stat-value" id="height">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-container">
+            <div class="canvas-container">
+                <canvas id="gameCanvas" width="400" height="600"></canvas>
+                <div class="start-screen" id="startScreen">
+                    <h2>🏗️ TOWER STACK</h2>
+                    <p>Tap or press SPACE to drop blocks.<br>Stack them perfectly!</p>
+                    <button class="btn" onclick="startGame()">START GAME</button>
+                </div>
+            </div>
+            
+            <div class="side-panel">
+                <div class="sponsor-sidebar">
+                    <span class="sponsor-text">AD SPACE</span>
+                    <span style="color: var(--text-secondary); font-size: 12px;">300x250</span>
+                    <span style="color: var(--accent-pink); font-size: 11px;">sponsor.me.website@gmail.com</span>
+                </div>
+
+                <div class="controls-panel">
+                    <h3 class="controls-title">Controls</h3>
+                    <div class="control-row"><span class="key">SPACE</span><span>Drop Block</span></div>
+                    <div class="control-row"><span class="key">CLICK</span><span>Drop Block</span></div>
+                    <div class="control-row"><span class="key">R</span><span>Restart</span></div>
+                </div>
+
+                <button class="btn-action" onclick="resetGame()">NEW GAME</button>
+            </div>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div class="mobile-controls">
+            <button class="tap-btn" id="tapBtn">TAP TO DROP</button>
+        </div>
+    </main>
+
+    <!-- Game Over Modal -->
+    <div class="modal-overlay" id="gameOverModal">
+        <div class="modal">
+            <h2>GAME OVER!</h2>
+            <div class="modal-score">Final Score</div>
+            <div class="modal-score-value" id="finalScore">0</div>
+            <div class="sponsor-gameover">
+                <span class="sponsor-text">SPONSOR THIS ARCADE</span>
+                <span style="color: var(--text-secondary); font-size: 12px;">Reach 10M Gamers</span>
+                <span style="color: var(--accent-cyan); font-size: 11px;">sponsor.me.website@gmail.com</span>
+            </div>
+            <button class="btn" onclick="resetGame()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-sponsor">SPONSOR THIS ARCADE: sponsor.me.website@gmail.com</div>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let blocks = [];
+        let currentBlock = null;
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('highscore_tower')) || 0;
+        let gameRunning = false;
+        let blockSpeed = 2;
+        let blockDirection = 1;
+        let blockWidth = 200;
+        let baseY = 550;
+        let perfectStreak = 0;
+        let colors = ['#22d3ee', '#f472b6', '#4ade80', '#facc15', '#a78bfa', '#fb923c'];
+        let colorIndex = 0;
+
+        document.getElementById('highScore').textContent = highScore;
+
+        class Block {
+            constructor(x, y, width, height, color, isCurrent = false) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.color = color;
+                this.isCurrent = isCurrent;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Add highlight
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.fillRect(this.x, this.y, this.width, 5);
+                
+                // Add shadow
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.fillRect(this.x, this.y + this.height - 5, this.width, 5);
+            }
+        }
+
+        function init() {
+            blocks = [];
+            score = 0;
+            blockSpeed = 2;
+            blockWidth = 200;
+            baseY = 550;
+            perfectStreak = 0;
+            colorIndex = 0;
+            
+            // Add base block
+            blocks.push(new Block(100, baseY, blockWidth, 30, colors[0]));
+            
+            spawnBlock();
+            document.getElementById('score').textContent = score;
+            document.getElementById('height').textContent = blocks.length - 1;
+        }
+
+        function spawnBlock() {
+            const y = blocks.length > 0 ? blocks[blocks.length - 1].y - 35 : baseY - 35;
+            const color = colors[colorIndex % colors.length];
+            currentBlock = new Block(0, y, blockWidth, 30, color, true);
+            blockDirection = 1;
+        }
+
+        function dropBlock() {
+            if (!currentBlock || !gameRunning) return;
+
+            const prevBlock = blocks[blocks.length - 1];
+            const overlap = Math.max(0, Math.min(currentBlock.x + currentBlock.width, prevBlock.x + prevBlock.width) - Math.max(currentBlock.x, prevBlock.x));
+
+            if (overlap <= 0) {
+                // Missed completely - game over
+                gameOver();
+                return;
+            }
+
+            // Calculate perfect drop bonus
+            const isPerfect = Math.abs(currentBlock.x - prevBlock.x) < 5;
+            
+            if (isPerfect) {
+                perfectStreak++;
+                currentBlock.x = prevBlock.x;
+                currentBlock.width = prevBlock.width;
+                score += 10 * perfectStreak;
+            } else {
+                perfectStreak = 0;
+                currentBlock.width = overlap;
+                if (currentBlock.x < prevBlock.x) {
+                    currentBlock.x = prevBlock.x;
+                }
+                score += Math.floor(overlap / 10);
+            }
+
+            // Add block to stack
+            currentBlock.isCurrent = false;
+            blocks.push(currentBlock);
+
+            // Update score
+            document.getElementById('score').textContent = score;
+            document.getElementById('height').textContent = blocks.length - 1;
+
+            // Increase difficulty
+            blockSpeed = Math.min(2 + blocks.length * 0.15, 8);
+            blockWidth = currentBlock.width;
+            colorIndex++;
+
+            // Spawn new block
+            spawnBlock();
+        }
+
+        function update() {
+            if (!gameRunning || !currentBlock) return;
+
+            currentBlock.x += blockSpeed * blockDirection;
+
+            // Bounce off walls
+            if (currentBlock.x <= 0) {
+                blockDirection = 1;
+            } else if (currentBlock.x + currentBlock.width >= canvas.width) {
+                blockDirection = -1;
+            }
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid lines
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+
+            // Draw all blocks
+            blocks.forEach(block => block.draw());
+
+            // Draw current block
+            if (currentBlock) {
+                currentBlock.draw();
+                
+                // Draw guide line
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(blocks[blocks.length - 1].x, currentBlock.y);
+                ctx.lineTo(blocks[blocks.length - 1].x, currentBlock.y + 30);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Draw perfect streak indicator
+            if (perfectStreak > 0) {
+                ctx.fillStyle = '#4ade80';
+                ctx.font = 'bold 20px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(`PERFECT x${perfectStreak}!`, canvas.width / 2, 50);
+            }
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameRunning = true;
+            init();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('highscore_tower', highScore);
+                document.getElementById('highScore').textContent = highScore;
+            }
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOverModal').classList.add('active');
+            
+            // Save game data
+            const gameData = JSON.parse(localStorage.getItem('gamedata_tower') || '{}');
+            gameData.gamesPlayed = (parseInt(gameData.gamesPlayed) || 0) + 1;
+            localStorage.setItem('gamedata_tower', JSON.stringify(gameData));
+        }
+
+        function resetGame() {
+            document.getElementById('gameOverModal').classList.remove('active');
+            gameRunning = true;
+            init();
+        }
+
+        // Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!gameRunning && document.getElementById('startScreen').style.display !== 'none') {
+                    startGame();
+                } else {
+                    dropBlock();
+                }
+            }
+            if (e.key === 'r' || e.key === 'R') {
+                resetGame();
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            if (!gameRunning && document.getElementById('startScreen').style.display !== 'none') {
+                startGame();
+            } else {
+                dropBlock();
+            }
+        });
+
+        document.getElementById('tapBtn')?.addEventListener('click', () => {
+            if (!gameRunning && document.getElementById('startScreen').style.display !== 'none') {
+                startGame();
+            } else {
+                dropBlock();
+            }
+        });
+
+        // Start game loop
+        gameLoop();
+    </script>
+</body>
+</html>

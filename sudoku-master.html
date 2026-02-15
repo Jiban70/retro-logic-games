@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Master - Play Free Online (No Download)</title>
+    <meta name="description" content="Play Sudoku free offline in your browser. 4 difficulty levels, auto-save, hint system. No download required. Generate unlimited puzzles!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --accent-cyan: #22d3ee;
+            --accent-pink: #f472b6;
+            --accent-green: #4ade80;
+            --accent-yellow: #facc15;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+            padding: 10px;
+        }
+
+        .sponsor-banner {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .sponsor-slot {
+            width: 728px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 3s infinite;
+        }
+
+        .sponsor-slot-mobile { display: none; width: 320px; height: 50px; }
+
+        @keyframes pulse {
+            0%, 100% { border-color: var(--accent-cyan); }
+            50% { border-color: var(--accent-pink); }
+        }
+
+        .sponsor-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            color: var(--accent-cyan);
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent-cyan); }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            color: var(--accent-cyan);
+            margin-bottom: 5px;
+        }
+
+        .game-info {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: var(--bg-secondary);
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+            margin-right: 5px;
+        }
+
+        .info-value {
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        /* Difficulty Selector */
+        .difficulty-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .diff-btn {
+            padding: 10px 25px;
+            border: 2px solid var(--accent-cyan);
+            background: transparent;
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .diff-btn:hover, .diff-btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        /* Game Container */
+        .game-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Sudoku Grid */
+        .sudoku-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 45px);
+            grid-template-rows: repeat(9, 45px);
+            gap: 1px;
+            background: var(--accent-cyan);
+            border: 3px solid var(--accent-cyan);
+            border-radius: 5px;
+            padding: 2px;
+        }
+
+        .cell {
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .cell:hover {
+            background: rgba(34, 211, 238, 0.2);
+        }
+
+        .cell.selected {
+            background: rgba(34, 211, 238, 0.4);
+            box-shadow: inset 0 0 10px rgba(34, 211, 238, 0.5);
+        }
+
+        .cell.fixed {
+            color: var(--text-primary);
+            font-weight: 700;
+            background: var(--bg-card);
+        }
+
+        .cell.user-filled {
+            color: var(--accent-cyan);
+        }
+
+        .cell.error {
+            color: var(--accent-pink);
+            background: rgba(244, 114, 182, 0.2);
+        }
+
+        .cell.highlight {
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        /* Thick borders for 3x3 boxes */
+        .cell:nth-child(3n) { border-right: 2px solid var(--accent-cyan); }
+        .cell:nth-child(9n) { border-right: none; }
+        .cell:nth-child(n+19):nth-child(-n+27),
+        .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--accent-cyan); }
+
+        /* Side Panel */
+        .side-panel {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sponsor-sidebar {
+            width: 300px;
+            height: 250px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px dashed var(--accent-pink);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Number Pad */
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .num-btn {
+            aspect-ratio: 1;
+            border: 2px solid var(--accent-cyan);
+            background: var(--bg-secondary);
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .num-btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        .num-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Action Buttons */
+        .action-btns {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), #0891b2);
+            color: var(--bg-primary);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, var(--accent-yellow), #f97316);
+            color: var(--bg-primary);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+        }
+
+        /* Notes toggle */
+        .notes-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .notes-toggle input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-cyan);
+        }
+
+        /* Victory Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--accent-green);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            color: var(--accent-green);
+            margin-bottom: 20px;
+        }
+
+        .modal-stats {
+            margin-bottom: 25px;
+        }
+
+        .modal-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .sponsor-gameover {
+            width: 300px;
+            height: 250px;
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            gap: 10px;
+        }
+
+        footer {
+            background: var(--bg-secondary);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .footer-sponsor {
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .sponsor-slot-desktop { display: none; }
+            .sponsor-slot-mobile { display: flex; }
+            .sponsor-sidebar { display: none; }
+            .side-panel { width: 100%; }
+            .sudoku-grid {
+                grid-template-columns: repeat(9, 35px);
+                grid-template-rows: repeat(9, 35px);
+            }
+            .cell { font-size: 1.1rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="sponsor-banner">
+            <div class="sponsor-slot sponsor-slot-desktop">
+                <span class="sponsor-text">SPONSOR THIS ARCADE</span>
+                <span style="color: var(--text-secondary); font-size: 12px;">sponsor.me.website@gmail.com</span>
+            </div>
+            <div class="sponsor-slot sponsor-slot-mobile">
+                <span class="sponsor-text">SPONSOR ME</span>
+            </div>
+        </div>
+        <nav class="nav-bar">
+            <a href="index.html" class="logo">RETRO LOGIC</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="snake-classic.html">Snake</a>
+                <a href="sudoku-master.html">Sudoku</a>
+                <a href="2048-clone.html">2048</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="game-header">
+            <h1 class="game-title">🔢 SUDOKU MASTER</h1>
+            <div class="game-info">
+                <div class="info-box">
+                    <span class="info-label">Difficulty:</span>
+                    <span class="info-value" id="difficulty">Easy</span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">Time:</span>
+                    <span class="info-value" id="timer">00:00</span>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">Hints:</span>
+                    <span class="info-value" id="hintsLeft">3</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="difficulty-bar">
+            <button class="diff-btn active" data-diff="easy">EASY</button>
+            <button class="diff-btn" data-diff="medium">MEDIUM</button>
+            <button class="diff-btn" data-diff="hard">HARD</button>
+            <button class="diff-btn" data-diff="expert">EXPERT</button>
+        </div>
+
+        <div class="game-container">
+            <div class="sudoku-grid" id="grid"></div>
+            
+            <div class="side-panel">
+                <div class="sponsor-sidebar">
+                    <span class="sponsor-text">AD SPACE</span>
+                    <span style="color: var(--text-secondary); font-size: 12px;">300x250</span>
+                    <span style="color: var(--accent-pink); font-size: 11px;">sponsor.me.website@gmail.com</span>
+                </div>
+
+                <div class="notes-toggle">
+                    <input type="checkbox" id="notesMode">
+                    <label for="notesMode">Notes Mode (Small Numbers)</label>
+                </div>
+
+                <div class="numpad">
+                    <button class="num-btn" data-num="1">1</button>
+                    <button class="num-btn" data-num="2">2</button>
+                    <button class="num-btn" data-num="3">3</button>
+                    <button class="num-btn" data-num="4">4</button>
+                    <button class="num-btn" data-num="5">5</button>
+                    <button class="num-btn" data-num="6">6</button>
+                    <button class="num-btn" data-num="7">7</button>
+                    <button class="num-btn" data-num="8">8</button>
+                    <button class="num-btn" data-num="9">9</button>
+                </div>
+
+                <div class="action-btns">
+                    <button class="action-btn btn-hint" onclick="useHint()">💡 HINT</button>
+                    <button class="action-btn btn-secondary" onclick="clearCell()">❌ CLEAR</button>
+                    <button class="action-btn btn-secondary" onclick="undoMove()">↩️ UNDO</button>
+                    <button class="action-btn btn-primary" onclick="newGame()">🎮 NEW GAME</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Victory Modal -->
+    <div class="modal-overlay" id="victoryModal">
+        <div class="modal">
+            <h2>🎉 PUZZLE SOLVED!</h2>
+            <div class="modal-stats">
+                <div class="modal-stat">
+                    <span>Difficulty</span>
+                    <span id="finalDiff">Easy</span>
+                </div>
+                <div class="modal-stat">
+                    <span>Time</span>
+                    <span id="finalTime">00:00</span>
+                </div>
+                <div class="modal-stat">
+                    <span>Hints Used</span>
+                    <span id="finalHints">0</span>
+                </div>
+            </div>
+            <div class="sponsor-gameover">
+                <span class="sponsor-text">SPONSOR THIS ARCADE</span>
+                <span style="color: var(--text-secondary); font-size: 12px;">Reach 10M Gamers</span>
+                <span style="color: var(--accent-cyan); font-size: 11px;">sponsor.me.website@gmail.com</span>
+            </div>
+            <button class="action-btn btn-primary" onclick="newGame()" style="width: 100%;">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-sponsor">SPONSOR THIS ARCADE: sponsor.me.website@gmail.com</div>
+    </footer>
+
+    <script>
+        let grid = [];
+        let solution = [];
+        let fixedCells = [];
+        let selectedCell = null;
+        let difficulty = 'easy';
+        let timer = 0;
+        let timerInterval;
+        let hintsLeft = 3;
+        let hintsUsed = 0;
+        let moveHistory = [];
+        let notesMode = false;
+        let notes = {};
+
+        const difficulties = {
+            easy: 35,
+            medium: 45,
+            hard: 55,
+            expert: 64
+        };
+
+        // Initialize
+        function init() {
+            loadGame();
+            if (!grid.length) {
+                generateNewGame();
+            }
+            renderGrid();
+            startTimer();
+        }
+
+        // Generate complete valid Sudoku grid
+        function generateSolution() {
+            const newGrid = Array(9).fill(null).map(() => Array(9).fill(0));
+            
+            function isValid(grid, row, col, num) {
+                for (let x = 0; x < 9; x++) {
+                    if (grid[row][x] === num) return false;
+                }
+                for (let x = 0; x < 9; x++) {
+                    if (grid[x][col] === num) return false;
+                }
+                const startRow = row - row % 3;
+                const startCol = col - col % 3;
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        if (grid[i + startRow][j + startCol] === num) return false;
+                    }
+                }
+                return true;
+            }
+
+            function solve(grid) {
+                for (let row = 0; row < 9; row++) {
+                    for (let col = 0; col < 9; col++) {
+                        if (grid[row][col] === 0) {
+                            const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+                            for (let num of nums) {
+                                if (isValid(grid, row, col, num)) {
+                                    grid[row][col] = num;
+                                    if (solve(grid)) return true;
+                                    grid[row][col] = 0;
+                                }
+                            }
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            solve(newGrid);
+            return newGrid;
+        }
+
+        // Generate puzzle by removing numbers
+        function generatePuzzle(solution, cellsToRemove) {
+            const puzzle = solution.map(row => [...row]);
+            const positions = [];
+            for (let i = 0; i < 9; i++) {
+                for (let j = 0; j < 9; j++) {
+                    positions.push([i, j]);
+                }
+            }
+            positions.sort(() => Math.random() - 0.5);
+            
+            for (let i = 0; i < cellsToRemove; i++) {
+                const [row, col] = positions[i];
+                puzzle[row][col] = 0;
+            }
+            return puzzle;
+        }
+
+        function generateNewGame() {
+            solution = generateSolution();
+            grid = generatePuzzle(solution, difficulties[difficulty]);
+            fixedCells = [];
+            for (let i = 0; i < 9; i++) {
+                for (let j = 0; j < 9; j++) {
+                    if (grid[i][j] !== 0) {
+                        fixedCells.push(`${i},${j}`);
+                    }
+                }
+            }
+            notes = {};
+            moveHistory = [];
+            hintsLeft = 3;
+            hintsUsed = 0;
+            timer = 0;
+            document.getElementById('hintsLeft').textContent = hintsLeft;
+            document.getElementById('difficulty').textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+            saveGame();
+        }
+
+        function renderGrid() {
+            const gridEl = document.getElementById('grid');
+            gridEl.innerHTML = '';
+            
+            for (let row = 0; row < 9; row++) {
+                for (let col = 0; col < 9; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    if (fixedCells.includes(`${row},${col}`)) {
+                        cell.classList.add('fixed');
+                        cell.textContent = grid[row][col];
+                    } else if (grid[row][col] !== 0) {
+                        cell.classList.add('user-filled');
+                        cell.textContent = grid[row][col];
+                        if (!isValidMove(row, col, grid[row][col])) {
+                            cell.classList.add('error');
+                        }
+                    } else if (notes[`${row},${col}`]) {
+                        cell.style.fontSize = '0.6rem';
+                        cell.textContent = notes[`${row},${col}`].join('');
+                    }
+                    
+                    cell.addEventListener('click', () => selectCell(row, col));
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function selectCell(row, col) {
+            selectedCell = { row, col };
+            document.querySelectorAll('.cell').forEach(c => c.classList.remove('selected'));
+            const cellEl = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+            if (cellEl) cellEl.classList.add('selected');
+        }
+
+        function fillNumber(num) {
+            if (!selectedCell || fixedCells.includes(`${selectedCell.row},${selectedCell.col}`)) return;
+            
+            const { row, col } = selectedCell;
+            
+            if (notesMode) {
+                const key = `${row},${col}`;
+                if (!notes[key]) notes[key] = [];
+                const idx = notes[key].indexOf(num);
+                if (idx > -1) {
+                    notes[key].splice(idx, 1);
+                } else {
+                    notes[key].push(num);
+                    notes[key].sort();
+                }
+            } else {
+                moveHistory.push({ row, col, oldVal: grid[row][col] });
+                grid[row][col] = num;
+                delete notes[`${row},${col}`];
+                
+                if (isPuzzleComplete()) {
+                    victory();
+                }
+            }
+            
+            renderGrid();
+            selectCell(row, col);
+            saveGame();
+        }
+
+        function isValidMove(row, col, num) {
+            // Check row
+            for (let x = 0; x < 9; x++) {
+                if (x !== col && grid[row][x] === num) return false;
+            }
+            // Check column
+            for (let x = 0; x < 9; x++) {
+                if (x !== row && grid[x][col] === num) return false;
+            }
+            // Check 3x3 box
+            const startRow = row - row % 3;
+            const startCol = col - col % 3;
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 3; j++) {
+                    const r = i + startRow;
+                    const c = j + startCol;
+                    if ((r !== row || c !== col) && grid[r][c] === num) return false;
+                }
+            }
+            return true;
+        }
+
+        function isPuzzleComplete() {
+            for (let i = 0; i < 9; i++) {
+                for (let j = 0; j < 9; j++) {
+                    if (grid[i][j] === 0 || !isValidMove(i, j, grid[i][j])) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function clearCell() {
+            if (!selectedCell || fixedCells.includes(`${selectedCell.row},${selectedCell.col}`)) return;
+            const { row, col } = selectedCell;
+            moveHistory.push({ row, col, oldVal: grid[row][col] });
+            grid[row][col] = 0;
+            delete notes[`${row},${col}`];
+            renderGrid();
+            selectCell(row, col);
+            saveGame();
+        }
+
+        function undoMove() {
+            if (moveHistory.length === 0) return;
+            const lastMove = moveHistory.pop();
+            grid[lastMove.row][lastMove.col] = lastMove.oldVal;
+            renderGrid();
+            selectCell(lastMove.row, lastMove.col);
+            saveGame();
+        }
+
+        function useHint() {
+            if (hintsLeft <= 0 || !selectedCell) return;
+            const { row, col } = selectedCell;
+            if (fixedCells.includes(`${row},${col}`)) return;
+            
+            grid[row][col] = solution[row][col];
+            hintsLeft--;
+            hintsUsed++;
+            document.getElementById('hintsLeft').textContent = hintsLeft;
+            renderGrid();
+            selectCell(row, col);
+            saveGame();
+            
+            if (isPuzzleComplete()) victory();
+        }
+
+        function victory() {
+            clearInterval(timerInterval);
+            document.getElementById('finalDiff').textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+            document.getElementById('finalTime').textContent = formatTime(timer);
+            document.getElementById('finalHints').textContent = hintsUsed;
+            document.getElementById('victoryModal').classList.add('active');
+            
+            // Save high score
+            const highScore = parseInt(localStorage.getItem('highscore_sudoku')) || 0;
+            const score = Math.max(0, 10000 - timer - hintsUsed * 500);
+            if (score > highScore) {
+                localStorage.setItem('highscore_sudoku', score);
+            }
+            
+            // Update game data
+            const gameData = JSON.parse(localStorage.getItem('gamedata_sudoku') || '{}');
+            gameData.gamesPlayed = (parseInt(gameData.gamesPlayed) || 0) + 1;
+            gameData.timePlayed = (parseInt(gameData.timePlayed) || 0) + timer;
+            localStorage.setItem('gamedata_sudoku', JSON.stringify(gameData));
+            
+            localStorage.removeItem('sudoku_save');
+        }
+
+        function newGame() {
+            document.getElementById('victoryModal').classList.remove('active');
+            clearInterval(timerInterval);
+            generateNewGame();
+            renderGrid();
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timer++;
+                document.getElementById('timer').textContent = formatTime(timer);
+            }, 1000);
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function saveGame() {
+            const saveData = {
+                grid,
+                solution,
+                fixedCells,
+                difficulty,
+                timer,
+                hintsLeft,
+                hintsUsed,
+                notes
+            };
+            localStorage.setItem('sudoku_save', JSON.stringify(saveData));
+        }
+
+        function loadGame() {
+            const saveData = localStorage.getItem('sudoku_save');
+            if (saveData) {
+                const data = JSON.parse(saveData);
+                grid = data.grid;
+                solution = data.solution;
+                fixedCells = data.fixedCells;
+                difficulty = data.difficulty;
+                timer = data.timer || 0;
+                hintsLeft = data.hintsLeft || 3;
+                hintsUsed = data.hintsUsed || 0;
+                notes = data.notes || {};
+                document.getElementById('hintsLeft').textContent = hintsLeft;
+                document.getElementById('difficulty').textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+            }
+        }
+
+        // Event listeners
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                difficulty = btn.dataset.diff;
+                clearInterval(timerInterval);
+                generateNewGame();
+                renderGrid();
+                startTimer();
+            });
+        });
+
+        document.querySelectorAll('.num-btn').forEach(btn => {
+            btn.addEventListener('click', () => fillNumber(parseInt(btn.dataset.num)));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '9') {
+                fillNumber(parseInt(e.key));
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                clearCell();
+            } else if (e.key === 'z' && e.ctrlKey) {
+                undoMove();
+            } else if (e.key === 'ArrowUp' && selectedCell && selectedCell.row > 0) {
+                selectCell(selectedCell.row - 1, selectedCell.col);
+            } else if (e.key === 'ArrowDown' && selectedCell && selectedCell.row < 8) {
+                selectCell(selectedCell.row + 1, selectedCell.col);
+            } else if (e.key === 'ArrowLeft' && selectedCell && selectedCell.col > 0) {
+                selectCell(selectedCell.row, selectedCell.col - 1);
+            } else if (e.key === 'ArrowRight' && selectedCell && selectedCell.col < 8) {
+                selectCell(selectedCell.row, selectedCell.col + 1);
+            }
+        });
+
+        document.getElementById('notesMode').addEventListener('change', (e) => {
+            notesMode = e.target.checked;
+        });
+
+        // Initialize game
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Logic Games - Play Free Online Browser Games (No Download)</title>
+    <meta name="description" content="Play 10+ free retro browser games instantly. Snake, Sudoku, 2048, Minesweeper & more. No download, no install required. Ad-free gaming in your browser!">
+    <meta name="keywords" content="free games, browser games, snake game, sudoku, 2048, minesweeper, tic tac toe, memory game, typing game, retro games">
+    <meta name="author" content="Retro Logic Games">
+    <meta property="og:title" content="Retro Logic Games - Free Online Browser Games">
+    <meta property="og:description" content="Play 10+ classic retro games instantly in your browser. No download required!">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://jiban70.github.io/retro-logic-games/">
+    <link rel="canonical" href="https://jiban70.github.io/retro-logic-games/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --accent-cyan: #22d3ee;
+            --accent-pink: #f472b6;
+            --accent-green: #4ade80;
+            --accent-yellow: #facc15;
+            --accent-purple: #a78bfa;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-glow: rgba(34, 211, 238, 0.3);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Header & Sponsorship Banner */
+        header {
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.8) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-glow);
+        }
+
+        .sponsor-banner {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.1) 50%, transparent 100%);
+        }
+
+        .sponsor-slot {
+            width: 728px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            animation: sponsorPulse 3s ease-in-out infinite;
+        }
+
+        .sponsor-slot-mobile {
+            display: none;
+            width: 320px;
+            height: 50px;
+        }
+
+        @keyframes sponsorPulse {
+            0%, 100% { border-color: var(--accent-cyan); box-shadow: 0 0 10px rgba(34, 211, 238, 0.3); }
+            50% { border-color: var(--accent-pink); box-shadow: 0 0 20px rgba(244, 114, 182, 0.5); }
+        }
+
+        .sponsor-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sponsor-email {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .logo-section {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink), var(--accent-purple), var(--accent-cyan));
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 5s ease infinite;
+            text-shadow: 0 0 30px rgba(34, 211, 238, 0.5);
+            letter-spacing: 4px;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Main Content */
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Games Grid */
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-pink));
+            border-radius: 2px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .game-card {
+            background: linear-gradient(145deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            text-decoration: none;
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink), var(--accent-purple));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 0;
+        }
+
+        .game-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 20px 40px rgba(34, 211, 238, 0.3), 0 0 60px rgba(34, 211, 238, 0.1);
+        }
+
+        .game-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        .game-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .high-score-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, var(--accent-yellow), #f97316);
+            color: var(--bg-primary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        /* Global High Scores Section */
+        .high-scores-section {
+            background: linear-gradient(145deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .score-item {
+            background: var(--bg-primary);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .score-item:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+        }
+
+        .score-game {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-game-icon {
+            font-size: 1.5rem;
+        }
+
+        .score-game-name {
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .no-scores {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px;
+            font-style: italic;
+        }
+
+        /* Features Section */
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--accent-cyan);
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--border-glow);
+            background: var(--bg-secondary);
+        }
+
+        .footer-sponsor {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(34, 211, 238, 0.05);
+            border-radius: 10px;
+        }
+
+        .footer-sponsor-text {
+            color: var(--accent-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .footer-sponsor-email {
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sponsor-slot-desktop {
+                display: none;
+            }
+
+            .sponsor-slot-mobile {
+                display: flex;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                gap: 20px;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .scores-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Neon glow effect for cards */
+        .game-card:nth-child(1) { --glow-color: #22d3ee; }
+        .game-card:nth-child(2) { --glow-color: #f472b6; }
+        .game-card:nth-child(3) { --glow-color: #4ade80; }
+        .game-card:nth-child(4) { --glow-color: #facc15; }
+        .game-card:nth-child(5) { --glow-color: #a78bfa; }
+        .game-card:nth-child(6) { --glow-color: #fb923c; }
+        .game-card:nth-child(7) { --glow-color: #22d3ee; }
+        .game-card:nth-child(8) { --glow-color: #f472b6; }
+        .game-card:nth-child(9) { --glow-color: #4ade80; }
+        .game-card:nth-child(10) { --glow-color: #facc15; }
+
+        .game-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 40px var(--glow-color);
+            border-color: var(--glow-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Header with Sponsor Banner -->
+    <header>
+        <div class="sponsor-banner">
+            <div class="sponsor-slot sponsor-slot-desktop">
+                <span class="sponsor-text">SPONSOR THIS ARCADE</span>
+                <span class="sponsor-email">Reach 10M Gamers | sponsor.me.website@gmail.com</span>
+            </div>
+            <div class="sponsor-slot sponsor-slot-mobile">
+                <span class="sponsor-text">SPONSOR ME</span>
+            </div>
+        </div>
+        <div class="logo-section">
+            <h1 class="logo">RETRO LOGIC</h1>
+            <p class="tagline">10 Free Browser Games - Instant Play, Zero Downloads</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Stats Bar -->
+        <div class="stats-bar fade-in">
+            <div class="stat-item">
+                <div class="stat-value" id="totalGames">10</div>
+                <div class="stat-label">Games</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="gamesPlayed">0</div>
+                <div class="stat-label">Games Played</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalTime">0h</div>
+                <div class="stat-label">Time Played</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="highScoreCount">0</div>
+                <div class="stat-label">High Scores</div>
+            </div>
+        </div>
+
+        <!-- Games Grid -->
+        <h2 class="section-title fade-in">Choose Your Game</h2>
+        <div class="games-grid">
+            <a href="snake-classic.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-snake" style="display: none;">BEST: <span id="val-snake">0</span></span>
+                <span class="game-icon">🐍</span>
+                <h3 class="game-title">Snake Classic</h3>
+                <p class="game-desc">The timeless arcade game. Eat, grow, don't crash!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Arcade</span>
+                    <span class="game-tag">Classic</span>
+                </div>
+            </a>
+
+            <a href="sudoku-master.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-sudoku" style="display: none;">BEST: <span id="val-sudoku">0</span></span>
+                <span class="game-icon">🔢</span>
+                <h3 class="game-title">Sudoku Master</h3>
+                <p class="game-desc">100% offline puzzle generator. 4 difficulty levels.</p>
+                <div class="game-meta">
+                    <span class="game-tag">Puzzle</span>
+                    <span class="game-tag">Logic</span>
+                </div>
+            </a>
+
+            <a href="2048-clone.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-2048" style="display: none;">BEST: <span id="val-2048">0</span></span>
+                <span class="game-icon">🔷</span>
+                <h3 class="game-title">2048 Clone</h3>
+                <p class="game-desc">Merge tiles to reach 2048. Simple, addictive, viral!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Strategy</span>
+                    <span class="game-tag">Numbers</span>
+                </div>
+            </a>
+
+            <a href="memory-match.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-memory" style="display: none;">BEST: <span id="val-memory">0</span></span>
+                <span class="game-icon">🃏</span>
+                <h3 class="game-title">Memory Match</h3>
+                <p class="game-desc">Flip cards, find pairs. Test your memory skills!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Memory</span>
+                    <span class="game-tag">Casual</span>
+                </div>
+            </a>
+
+            <a href="tower-stack.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-tower" style="display: none;">BEST: <span id="val-tower">0</span></span>
+                <span class="game-icon">🏗️</span>
+                <h3 class="game-title">Tower Stack</h3>
+                <p class="game-desc">Physics-based timing game. Stack blocks perfectly!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Physics</span>
+                    <span class="game-tag">Timing</span>
+                </div>
+            </a>
+
+            <a href="minesweeper-pro.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-minesweeper" style="display: none;">BEST: <span id="val-minesweeper">0</span></span>
+                <span class="game-icon">💣</span>
+                <h3 class="game-title">Minesweeper Pro</h3>
+                <p class="game-desc">Classic PC logic game. Avoid the mines!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Logic</span>
+                    <span class="game-tag">Classic</span>
+                </div>
+            </a>
+
+            <a href="typing-speed-invaders.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-typing" style="display: none;">BEST: <span id="val-typing">0</span></span>
+                <span class="game-icon">⌨️</span>
+                <h3 class="game-title">Typing Invaders</h3>
+                <p class="game-desc">Type words to shoot enemies. Speed + Accuracy!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Typing</span>
+                    <span class="game-tag">Action</span>
+                </div>
+            </a>
+
+            <a href="tic-tac-toe-ai.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-tictactoe" style="display: none;">WINS: <span id="val-tictactoe">0</span></span>
+                <span class="game-icon">⭕</span>
+                <h3 class="game-title">Tic-Tac-Toe AI</h3>
+                <p class="game-desc">Unbeatable Minimax AI. Can you win?</p>
+                <div class="game-meta">
+                    <span class="game-tag">Strategy</span>
+                    <span class="game-tag">AI</span>
+                </div>
+            </a>
+
+            <a href="color-flood.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-flood" style="display: none;">BEST: <span id="val-flood">0</span></span>
+                <span class="game-icon">🎨</span>
+                <h3 class="game-title">Color Flood</h3>
+                <p class="game-desc">Fill the board with one color in minimum moves!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Strategy</span>
+                    <span class="game-tag">Puzzle</span>
+                </div>
+            </a>
+
+            <a href="brick-breaker.html" class="game-card fade-in">
+                <span class="high-score-badge" id="badge-brick" style="display: none;">BEST: <span id="val-brick">0</span></span>
+                <span class="game-icon">🧱</span>
+                <h3 class="game-title">Brick Breaker</h3>
+                <p class="game-desc">Retro Breakout style. Destroy all bricks!</p>
+                <div class="game-meta">
+                    <span class="game-tag">Arcade</span>
+                    <span class="game-tag">Action</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Global High Scores -->
+        <div class="high-scores-section fade-in">
+            <h2 class="section-title">Your Global High Scores</h2>
+            <div class="scores-grid" id="scoresGrid">
+                <div class="no-scores">Play games to see your high scores here!</div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="features-section fade-in">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">Instant Play</h3>
+                <p class="feature-desc">No downloads, no installs. Click and play immediately in your browser!</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3 class="feature-title">Mobile Ready</h3>
+                <p class="feature-desc">All games work on phones and tablets with touch controls.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💾</div>
+                <h3 class="feature-title">Save Progress</h3>
+                <p class="feature-desc">High scores saved locally. Come back anytime to beat your records!</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3 class="feature-title">60 FPS Gaming</h3>
+                <p class="feature-desc">Smooth performance optimized for all modern browsers.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-sponsor">
+            <div class="footer-sponsor-text">SPONSOR THIS ARCADE: Reach 10M Gamers</div>
+            <div class="footer-sponsor-email">Email: sponsor.me.website@gmail.com</div>
+        </div>
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="snake-classic.html">Snake</a>
+            <a href="sudoku-master.html">Sudoku</a>
+            <a href="2048-clone.html">2048</a>
+            <a href="minesweeper-pro.html">Minesweeper</a>
+        </div>
+        <p class="copyright">© 2024 Retro Logic Games. All games free to play. Made with ❤️ for gamers everywhere.</p>
+    </footer>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Scroll animation observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Load and display high scores
+        function loadHighScores() {
+            const games = ['snake', 'sudoku', '2048', 'memory', 'tower', 'minesweeper', 'typing', 'tictactoe', 'flood', 'brick'];
+            const scoresGrid = document.getElementById('scoresGrid');
+            const gameNames = {
+                'snake': { icon: '🐍', name: 'Snake' },
+                'sudoku': { icon: '🔢', name: 'Sudoku' },
+                '2048': { icon: '🔷', name: '2048' },
+                'memory': { icon: '🃏', name: 'Memory' },
+                'tower': { icon: '🏗️', name: 'Tower' },
+                'minesweeper': { icon: '💣', name: 'Minesweeper' },
+                'typing': { icon: '⌨️', name: 'Typing' },
+                'tictactoe': { icon: '⭕', name: 'Tic-Tac-Toe' },
+                'flood': { icon: '🎨', name: 'Color Flood' },
+                'brick': { icon: '🧱', name: 'Brick Breaker' }
+            };
+
+            let hasScores = false;
+            let highScoreCount = 0;
+            let gamesPlayed = 0;
+            let totalTime = 0;
+
+            const scoresHTML = [];
+
+            games.forEach(game => {
+                const score = localStorage.getItem(`highscore_${game}`);
+                const gameData = JSON.parse(localStorage.getItem(`gamedata_${game}`) || '{}');
+                
+                if (gameData.gamesPlayed) {
+                    gamesPlayed += parseInt(gameData.gamesPlayed) || 0;
+                }
+                if (gameData.timePlayed) {
+                    totalTime += parseInt(gameData.timePlayed) || 0;
+                }
+
+                if (score && parseInt(score) > 0) {
+                    hasScores = true;
+                    highScoreCount++;
+                    
+                    // Update badge on game card
+                    const badge = document.getElementById(`badge-${game}`);
+                    const val = document.getElementById(`val-${game}`);
+                    if (badge && val) {
+                        badge.style.display = 'block';
+                        val.textContent = score;
+                    }
+
+                    scoresHTML.push(`
+                        <div class="score-item">
+                            <div class="score-game">
+                                <span class="score-game-icon">${gameNames[game].icon}</span>
+                                <span class="score-game-name">${gameNames[game].name}</span>
+                            </div>
+                            <span class="score-value">${score}</span>
+                        </div>
+                    `);
+                }
+            });
+
+            // Update stats
+            document.getElementById('gamesPlayed').textContent = gamesPlayed;
+            document.getElementById('highScoreCount').textContent = highScoreCount;
+            document.getElementById('totalTime').textContent = Math.floor(totalTime / 60) + 'h';
+
+            if (hasScores) {
+                scoresGrid.innerHTML = scoresHTML.join('');
+            }
+        }
+
+        loadHighScores();
+
+        // Track page visit for analytics
+        (function() {
+            const visits = parseInt(localStorage.getItem('site_visits') || '0') + 1;
+            localStorage.setItem('site_visits', visits);
+            localStorage.setItem('last_visit', new Date().toISOString());
+        })();
+    </script>
+</body>
+</html>
